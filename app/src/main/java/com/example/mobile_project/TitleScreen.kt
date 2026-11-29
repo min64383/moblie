@@ -72,7 +72,8 @@ fun TitleScreen(
     onNewGame: () -> Unit,
     onAccount: () -> Unit,
     onRetryLoad: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onAudioSettings: () -> Unit = {}
 ) {
     DarkStatusBarIcons()
 
@@ -134,6 +135,11 @@ fun TitleScreen(
                 modifier = Modifier.fillMaxWidth(),
                 style = PooangButtonStyle.Ghost,
                 small = true
+            )
+
+            PooangButton(
+                "소리 설정", onClick = onAudioSettings,
+                modifier = Modifier.fillMaxWidth(), style = PooangButtonStyle.Ghost, small = true
             )
 
             if (saveStatus.isNotBlank()) {

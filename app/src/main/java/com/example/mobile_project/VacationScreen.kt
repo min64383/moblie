@@ -1,5 +1,8 @@
 package com.example.mobile_project
 
+import com.example.mobile_project.audio.soundClick
+import com.example.mobile_project.audio.deniedSoundWhenDisabled
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -149,7 +152,8 @@ private fun VacationOptionCard(option: VacationOption, affordable: Boolean, onCl
             .clip(shape)
             .background(Color.White)
             .border(2.dp, PooangColors.Line, shape)
-            .clickable(enabled = affordable, onClick = onClick)
+            .deniedSoundWhenDisabled(affordable)
+            .clickable(enabled = affordable, onClick = soundClick(onClick))
             .padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(11.dp),
         verticalAlignment = Alignment.Top

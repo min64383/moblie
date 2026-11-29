@@ -1,5 +1,8 @@
 package com.example.mobile_project.ui.components
 
+import com.example.mobile_project.audio.soundClick
+import com.example.mobile_project.audio.deniedSoundWhenDisabled
+
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
@@ -130,7 +133,8 @@ fun SheetOption(
             .clip(shape)
             .background(Color.White)
             .border(1.dp, PooangColors.Line, shape)
-            .clickable(enabled = enabled, onClick = onClick)
+            .deniedSoundWhenDisabled(enabled)
+            .clickable(enabled = enabled, onClick = soundClick(onClick))
             .padding(11.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(11.dp)

@@ -1,5 +1,8 @@
 package com.example.mobile_project.ui.components
 
+import com.example.mobile_project.audio.soundClick
+import com.example.mobile_project.audio.GameSound
+
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
@@ -120,7 +123,7 @@ fun StatTile(
             .clip(shape)
             .background(PooangColors.StatBg)
             .border(2.dp, PooangColors.StatBorder, shape)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(if (onClick != null) Modifier.clickable(onClick = soundClick(onClick, GameSound.SELECT)) else Modifier)
             .padding(start = 3.dp, end = 3.dp, top = 5.dp, bottom = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {

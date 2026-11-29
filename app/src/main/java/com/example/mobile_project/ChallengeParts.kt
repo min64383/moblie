@@ -1,5 +1,7 @@
 package com.example.mobile_project
 
+import com.example.mobile_project.audio.soundClick
+
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -145,7 +147,7 @@ fun AnswerButton(
             .clip(shape)
             .background(bg)
             .border(2.dp, border, shape)
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(enabled = enabled, onClick = soundClick(onClick))
             .padding(horizontal = 13.dp, vertical = 12.dp),
         contentAlignment = if (center) Alignment.Center else Alignment.CenterStart
     ) {

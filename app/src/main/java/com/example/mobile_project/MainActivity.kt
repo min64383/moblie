@@ -16,7 +16,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,12 +27,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collect
 import androidx.lifecycle.ViewModelProvider
 import com.example.mobile_project.ui.components.screenEnter
 import com.example.mobile_project.ui.theme.PooangColors
 import com.example.mobile_project.ui.theme.PooangTheme
+import com.example.mobile_project.audio.*
 
 class MainActivity : ComponentActivity() {
+    private lateinit var gameAudio: AndroidGameAudio
     private val gameSession: GameSession by lazy {
         ViewModelProvider(
             this,
@@ -40,13 +45,31 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        gameAudio = AndroidGameAudio(applicationContext)
         enableEdgeToEdge()
 
         setContent {
             PooangTheme {
-                PooangApp(gameSession)
+                CompositionLocalProvider(LocalGameAudio provides gameAudio) {
+                    PooangApp(gameSession, gameAudio)
+                }
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        gameAudio.resume()
+    }
+
+    override fun onPause() {
+        gameAudio.pause()
+        super.onPause()
+    }
+
+    override fun onDestroy() {
+        gameAudio.release()
+        super.onDestroy()
     }
 
     override fun onStop() {
@@ -56,13 +79,14 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun PooangApp(session: GameSession) {
+private fun PooangApp(session: GameSession, audio: AndroidGameAudio) {
     var screen by session.screenState
     var selectedIds by session.draftState
     var weekSchedule by session.scheduleState
     var game by session.gameState
 
     var askNewGame by rememberSaveable { mutableStateOf(false) }
+    var showAudioSettings by rememberSaveable { mutableStateOf(false) }
 
     // 결과 화면 진행 방식 (하루씩 / 한 주 자동)과 이번 주 기록
     var progressModeName by rememberSaveable { mutableStateOf(ProgressMode.DAY.name) }
@@ -70,6 +94,21 @@ private fun PooangApp(session: GameSession) {
     var weekLog by rememberSaveable { mutableStateOf("") }
 
     val context = LocalContext.current
+
+    LaunchedEffect(session, audio) {
+        val cues = GameAudioCueTracker()
+        snapshotFlow {
+            if (session.ready && !session.onlineBusy) GameAudioSnapshot.capture(
+                session.gameState.value, session.screenState.value,
+                ProgressMode.fromName(progressModeName)
+            ) else null
+        }.collect { snapshot ->
+            if (snapshot == null) cues.reset()
+            else cues.update(snapshot)?.let(audio::play)
+        }
+    }
+
+    if (showAudioSettings) AudioSettingsDialog(audio) { showAudioSettings = false }
 
     LaunchedEffect(session.message) {
         if (session.message.isNotBlank()) {
@@ -393,6 +432,7 @@ private fun PooangApp(session: GameSession) {
                 },
                 onAccount = { screen = "account" },
                 onRetryLoad = { session.retryLoad() },
+                onAudioSettings = { showAudioSettings = true },
                 modifier = Modifier.padding(bottom = innerPadding.calculateBottomPadding())
             )
             return@Scaffold
@@ -720,6 +760,7 @@ private fun PooangApp(session: GameSession) {
                                         choice.activity
                                     )
                                 ) {
+                                    if (weekSchedule[index] != choice) audio.play(GameSound.SELECT)
                                     weekSchedule = weekSchedule.mapIndexed {
                                             i, slot ->
                                         if (i == index) {
@@ -728,6 +769,8 @@ private fun PooangApp(session: GameSession) {
                                             slot
                                         }
                                     }
+                                } else {
+                                    audio.play(GameSound.DENIED)
                                 }
                             },
                             onClear = {
@@ -793,6 +836,7 @@ private fun PooangApp(session: GameSession) {
                     onRoutines = { screen = "routines" },
                     onSave = { session.saveNow() },
                     onAccount = { screen = "account" },
+                    onAudioSettings = { showAudioSettings = true },
                     onTitle = { screen = "title" },
                     onToggleMiniGames = {
                         if (game.pendingMiniGame == null && game.life.pendingMorning == null) {

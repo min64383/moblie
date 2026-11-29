@@ -1,5 +1,6 @@
 package com.example.mobile_project
 
+import com.example.mobile_project.audio.soundClick
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
@@ -103,6 +104,7 @@ data class HomeActions(
     val onRoutines: () -> Unit = {},
     val onSave: () -> Unit = {},
     val onAccount: () -> Unit = {},
+    val onAudioSettings: () -> Unit = {},
     val onTitle: () -> Unit = {},
     val onToggleMiniGames: () -> Unit = {}
 )
@@ -449,7 +451,7 @@ private fun SideButton(
         Column(
             Modifier
                 .fillMaxWidth()
-                .clickable(interaction, indication = null, onClick = onClick),
+                .clickable(interaction, indication = null, onClick = soundClick(onClick)),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
@@ -505,7 +507,7 @@ private fun MissionBanner(mission: HomeModel.Mission, onClick: () -> Unit) {
             .clip(shape)
             .background(PooangColors.Card)
             .border(2.5.dp, border, shape)
-            .clickable(onClick = onClick)
+            .clickable(onClick = soundClick(onClick))
             .padding(horizontal = 12.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)
@@ -651,6 +653,8 @@ private fun StudyList(game: GameState) {
 
 @Composable
 private fun MenuOptions(game: GameState, saveStatus: String, actions: HomeActions, close: () -> Unit) {
+    SheetOption("소리 설정", onClick = { close(); actions.onAudioSettings() },
+        description = "배경음악과 효과음의 음량을 조절합니다")
     SheetOption("진행 저장", onClick = { actions.onSave(); close() },
         description = saveStatus.ifBlank { "지금까지의 진행을 저장합니다" },
         icon = R.drawable.pooang_ic_save, iconTint = Color(0xFF4A5A72))
@@ -731,7 +735,7 @@ private fun androidx.compose.foundation.layout.RowScope.NavItem(
     Column(
         Modifier
             .weight(1f)
-            .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onClick)
+            .clickable(remember { MutableInteractionSource() }, indication = null, onClick = soundClick(onClick))
             .padding(vertical = 3.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp)
@@ -767,7 +771,7 @@ private fun androidx.compose.foundation.layout.RowScope.BigNavItem(
         Modifier
             .weight(1.3f)
             .offset(y = (-4).dp)
-            .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onClick),
+            .clickable(remember { MutableInteractionSource() }, indication = null, onClick = soundClick(onClick)),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp)
     ) {

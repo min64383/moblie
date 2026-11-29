@@ -1,5 +1,8 @@
 package com.example.mobile_project
 
+import com.example.mobile_project.audio.soundClick
+import com.example.mobile_project.audio.GameSound
+
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -249,7 +252,7 @@ private fun ModeToggle(mode: ProgressMode, onModeChange: (ProgressMode) -> Unit)
                         if (on) Brush.verticalGradient(listOf(PooangColors.WoodTop, PooangColors.WoodBottom))
                         else Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent))
                     )
-                    .clickable { onModeChange(option) }
+                    .clickable(onClick = soundClick({ onModeChange(option) }, GameSound.SELECT))
                     .padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
                 verticalAlignment = Alignment.CenterVertically

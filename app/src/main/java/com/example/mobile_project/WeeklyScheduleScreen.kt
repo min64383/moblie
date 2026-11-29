@@ -1,5 +1,8 @@
 package com.example.mobile_project
 
+import com.example.mobile_project.audio.LocalGameAudio
+import com.example.mobile_project.audio.GameSound
+
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -379,6 +382,8 @@ private fun Palette(choices: List<TimeSlot>, subjects: List<Subject>, selected: 
 
 @Composable
 private fun PaletteChip(item: TimeSlot, subjects: List<Subject>, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val audio = LocalGameAudio.current
+    val currentClick by rememberUpdatedState(onClick)
     val label = subjects.find { it.id == item.subjectId }?.name ?: item.activity.label
     val shape = RoundedCornerShape(12.dp)
     val lift = if (selected) 2.dp else 0.dp
@@ -390,7 +395,7 @@ private fun PaletteChip(item: TimeSlot, subjects: List<Subject>, selected: Boole
             .clip(shape)
             .background(if (selected) Color(0xFFEDF3FB) else Color.White)
             .border(2.dp, if (selected) Color(0xFF0B4DA2) else PooangColors.Line, shape)
-            .pointerInput(Unit) { detectTapGestures { onClick() } }
+            .pointerInput(audio) { detectTapGestures { audio.play(GameSound.SELECT); currentClick() } }
             .padding(top = 7.dp, bottom = 6.dp, start = 2.dp, end = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(4.dp)

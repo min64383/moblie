@@ -1,5 +1,8 @@
 package com.example.mobile_project
 
+import com.example.mobile_project.audio.soundClick
+import com.example.mobile_project.audio.deniedSoundWhenDisabled
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -211,7 +214,8 @@ private fun RoutineRow(routine: ScheduleRoutine, selected: Boolean, enabled: Boo
             .clip(shape)
             .background(if (selected) Color(0xFFFFF4E4) else Color.White)
             .border(2.dp, if (selected) PooangColors.OrangeBottom else PooangColors.Line, shape)
-            .clickable(enabled = enabled, onClick = onClick)
+            .deniedSoundWhenDisabled(enabled)
+            .clickable(enabled = enabled, onClick = soundClick(onClick))
             .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp)

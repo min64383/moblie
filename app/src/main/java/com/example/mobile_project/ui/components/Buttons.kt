@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.mobile_project.ui.theme.PooangColors
+import com.example.mobile_project.audio.soundClick
+import com.example.mobile_project.audio.deniedSoundWhenDisabled
 
 /** 버튼 종류. 프로토타입의 `.btn`, `.btn.ghost`, `.btn.warn`, `.btn.gold`, `.btn.go.ready` 에 해당. */
 enum class PooangButtonStyle(
@@ -91,12 +93,13 @@ fun PooangButton(
         modifier = modifier
             .alpha(if (enabled) 1f else 0.38f)
             .padding(bottom = depth)
+            .deniedSoundWhenDisabled(enabled)
             .clickable(
                 interactionSource = interaction,
                 indication = null,
                 enabled = enabled,
                 role = Role.Button,
-                onClick = onClick
+                onClick = soundClick(onClick)
             ),
         propagateMinConstraints = true
     ) {
@@ -157,7 +160,7 @@ fun CircleIconButton(
         modifier = modifier
             .size(size + depth)
             .padding(bottom = depth)
-            .clickable(interaction, indication = null, role = Role.Button, onClick = onClick)
+            .clickable(interaction, indication = null, role = Role.Button, onClick = soundClick(onClick))
             .semantics { this.contentDescription = contentDescription },
         contentAlignment = Alignment.Center
     ) {
@@ -206,7 +209,8 @@ fun BigTapButton(
             .fillMaxWidth()
             .alpha(if (enabled) 1f else 0.38f)
             .padding(bottom = 4.dp)
-            .clickable(interaction, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
+            .deniedSoundWhenDisabled(enabled)
+            .clickable(interaction, indication = null, enabled = enabled, role = Role.Button, onClick = soundClick(onClick))
     ) {
         Box(
             Modifier

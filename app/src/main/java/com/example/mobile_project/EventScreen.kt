@@ -1,5 +1,8 @@
 package com.example.mobile_project
 
+import com.example.mobile_project.audio.soundClick
+import com.example.mobile_project.audio.deniedSoundWhenDisabled
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -192,7 +195,8 @@ private fun OptionCard(option: EventOption, affordable: Boolean, onClick: () -> 
             .clip(shape)
             .background(PooangColors.Card)
             .border(2.5.dp, PooangColors.Line, shape)
-            .clickable(enabled = affordable, onClick = onClick)
+            .deniedSoundWhenDisabled(affordable)
+            .clickable(enabled = affordable, onClick = soundClick(onClick))
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
