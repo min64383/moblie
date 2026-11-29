@@ -57,6 +57,7 @@ import com.example.mobile_project.ui.components.insetBottomShade
 import com.example.mobile_project.ui.components.twinkle
 import com.example.mobile_project.ui.theme.PooangColors
 import com.example.mobile_project.ui.theme.PooangTheme
+import com.example.mobile_project.tutorial.*
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -148,8 +149,11 @@ fun DayReportScreen(
                 .padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            DayTimeline(game.day)
-            ModeToggle(mode, onModeChange)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.weight(1f)) { DayTimeline(game.day) }
+                TutorialHelpButton(TutorialChapter.REPORT)
+            }
+            Box(Modifier.tutorialTarget(TutorialTarget.REPORT_MODE)) { ModeToggle(mode, onModeChange) }
             if (mode == ProgressMode.WEEK) {
                 WeekView(game, weekEntries, schedule)
             } else {
@@ -165,22 +169,24 @@ fun DayReportScreen(
                 .padding(start = 14.dp, end = 14.dp, top = 12.dp, bottom = 14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            when {
-                game.day >= 7 -> PooangButton(continueLabel, onClick = onNextWeek, modifier = Modifier.fillMaxWidth(),
-                    style = PooangButtonStyle.Go, icon = R.drawable.pooang_ic_play)
-                autoRunning -> Text(
-                    "$nextDayName 자동 진행 중…",
-                    color = PooangColors.TextSub,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .then(if (LocalInspectionMode.current) Modifier else Modifier.twinkle(0.45f, 1f, 1100))
-                        .padding(vertical = 14.dp)
-                )
-                else -> PooangButton("$nextDayName 진행", onClick = onNextDay, modifier = Modifier.fillMaxWidth(),
-                    icon = R.drawable.pooang_ic_play)
+            Box(Modifier.fillMaxWidth().tutorialTarget(TutorialTarget.REPORT_NEXT)) {
+                when {
+                    game.day >= 7 -> PooangButton(continueLabel, onClick = onNextWeek, modifier = Modifier.fillMaxWidth(),
+                        style = PooangButtonStyle.Go, icon = R.drawable.pooang_ic_play)
+                    autoRunning -> Text(
+                        "$nextDayName 자동 진행 중…",
+                        color = PooangColors.TextSub,
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .then(if (LocalInspectionMode.current) Modifier else Modifier.twinkle(0.45f, 1f, 1100))
+                            .padding(vertical = 14.dp)
+                    )
+                    else -> PooangButton("$nextDayName 진행", onClick = onNextDay, modifier = Modifier.fillMaxWidth(),
+                        icon = R.drawable.pooang_ic_play)
+                }
             }
             PooangButton("홈으로", onClick = onHome, modifier = Modifier.fillMaxWidth(),
                 style = PooangButtonStyle.Ghost, small = true)
@@ -299,7 +305,7 @@ private fun DayView(game: GameState, schedule: List<TimeSlot>) {
     // 표정 카드 + 스탯 막대
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         MoodCard(game, slots, Modifier.weight(0.44f))
-        Column(Modifier.weight(0.56f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Column(Modifier.weight(0.56f).tutorialTarget(TutorialTarget.REPORT_CHANGES), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             StatRow("체력", game.hp, game.maxHp, PooangColors.Hp, totals["체력"])
             StatRow("행복도", game.happiness, 100, PooangColors.Happy, totals["행복도"])
             StatRow("스펙", game.spec, 100, PooangColors.Spec, totals["스펙"])
@@ -514,7 +520,7 @@ private fun WeekView(game: GameState, entries: List<DayLogEntry>, schedule: List
     val weekTotals = DayLog.totals(parsed.values.flatten())
 
     // 주간 요약 카드 (`.wk-sum`)
-    PooangCard(borderColor = PooangColors.Accent, contentPadding = 12.dp) {
+    PooangCard(modifier = Modifier.tutorialTarget(TutorialTarget.REPORT_CHANGES), borderColor = PooangColors.Accent, contentPadding = 12.dp) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(
                 Modifier

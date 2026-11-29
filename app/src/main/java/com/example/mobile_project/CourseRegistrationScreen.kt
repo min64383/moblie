@@ -39,6 +39,7 @@ import com.example.mobile_project.ui.components.PooangImage
 import com.example.mobile_project.ui.components.ProgressTrack
 import com.example.mobile_project.ui.theme.PooangColors
 import com.example.mobile_project.ui.theme.PooangTheme
+import com.example.mobile_project.tutorial.*
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -87,6 +88,7 @@ fun CourseRegistrationScreen(
                         fontSize = 12.sp
                     )
                 }
+                TutorialHelpButton(TutorialChapter.REGISTRATION)
                 PooangImage(PooangMood.STUDY, size = 64.dp)
             }
 
@@ -102,14 +104,16 @@ fun CourseRegistrationScreen(
                 }
             }
 
-            subjects.forEach { subject ->
-                val checked = subject.id in selectedIds
-                SubjectRow(
-                    subject = subject,
-                    checked = checked,
-                    enabled = checked || selectedIds.size < 3,
-                    onToggle = { onToggle(subject.id) }
-                )
+            Column(Modifier.tutorialTarget(TutorialTarget.REGISTRATION_LIST), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                subjects.forEach { subject ->
+                    val checked = subject.id in selectedIds
+                    SubjectRow(
+                        subject = subject,
+                        checked = checked,
+                        enabled = checked || selectedIds.size < 3,
+                        onToggle = { onToggle(subject.id) }
+                    )
+                }
             }
         }
 
@@ -135,7 +139,7 @@ fun CourseRegistrationScreen(
                 "수강신청 완료",
                 onClick = onConfirm,
                 enabled = selectedIds.size == 3,
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().tutorialTarget(TutorialTarget.REGISTRATION_CONFIRM)
             )
             PooangButton(
                 "타이틀로",
