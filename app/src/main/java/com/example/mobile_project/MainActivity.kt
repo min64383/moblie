@@ -33,6 +33,7 @@ import com.example.mobile_project.ui.components.screenEnter
 import com.example.mobile_project.ui.theme.PooangColors
 import com.example.mobile_project.ui.theme.PooangTheme
 import com.example.mobile_project.audio.*
+import com.example.mobile_project.tutorial.*
 
 class MainActivity : ComponentActivity() {
     private lateinit var gameAudio: AndroidGameAudio
@@ -94,6 +95,9 @@ private fun PooangApp(session: GameSession, audio: AndroidGameAudio) {
     var weekLog by rememberSaveable { mutableStateOf("") }
 
     val context = LocalContext.current
+    val tutorial = rememberTutorialController()
+    val tutorialsEnabled = session.ready && session.hasGame && !session.onlineBusy
+    val tutorialPaused = tutorial.blocksProgress(screen, game, tutorialsEnabled)
 
     LaunchedEffect(session, audio) {
         val cues = GameAudioCueTracker()
@@ -326,10 +330,10 @@ private fun PooangApp(session: GameSession, audio: AndroidGameAudio) {
     // 한 주 자동: 결과 화면에서 잠시 보여 준 뒤 다음 날을 진행한다.
     // 사건·미니게임·늦잠 등 입력이 필요한 상태가 되면 해당 화면으로 넘어가고,
     // 그 화면을 마치고 결과 화면으로 돌아오면 다시 이어서 진행한다.
-    LaunchedEffect(screen, progressMode, game.semester, game.week, game.day) {
-        if (screen == "report" && progressMode == ProgressMode.WEEK && WeekLogBook.canAutoAdvance(game)) {
+    LaunchedEffect(screen, progressMode, game.semester, game.week, game.day, tutorialPaused) {
+        if (!tutorialPaused && screen == "report" && progressMode == ProgressMode.WEEK && WeekLogBook.canAutoAdvance(game)) {
             delay(ProgressMode.AUTO_DELAY_MS)
-            if (screen == "report" && WeekLogBook.canAutoAdvance(game)) {
+            if (!tutorialPaused && screen == "report" && WeekLogBook.canAutoAdvance(game)) {
                 advanceOneDay()
             }
         }
@@ -410,6 +414,7 @@ private fun PooangApp(session: GameSession, audio: AndroidGameAudio) {
         )
     }
 
+    TutorialHost(tutorial, screen, game, enabled = tutorialsEnabled) {
     Scaffold(
         containerColor = PooangColors.Panel
     ) { innerPadding ->
@@ -503,7 +508,9 @@ private fun PooangApp(session: GameSession, audio: AndroidGameAudio) {
                 "mini" -> {
                     MiniGameScreen(
                         game = game,
-                        onBegin = { key -> game = MiniGameEngine.begin(game, key, System.currentTimeMillis()) },
+                        onBegin = { key ->
+                            if (!tutorialPaused) game = MiniGameEngine.begin(game, key, System.currentTimeMillis())
+                        },
                         onRefresh = { key, now ->
                             if (game.pendingMiniGame?.key == key) game = MiniGameEngine.refresh(game, now)
                         },
@@ -533,7 +540,7 @@ private fun PooangApp(session: GameSession, audio: AndroidGameAudio) {
                         game = game,
                         subjects = subjects,
                         onBegin = {
-                            game = ExamEngine.beginExam(
+                            if (!tutorialPaused) game = ExamEngine.beginExam(
                                 game,
                                 SystemClock.elapsedRealtime()
                             )
@@ -601,7 +608,9 @@ private fun PooangApp(session: GameSession, audio: AndroidGameAudio) {
                 "morning" -> {
                     MorningScreen(
                         game = game,
-                        onBegin = { key -> game = LifeEngine.beginMorning(game, key, System.currentTimeMillis()) },
+                        onBegin = { key ->
+                            if (!tutorialPaused) game = LifeEngine.beginMorning(game, key, System.currentTimeMillis())
+                        },
                         onTap = { key, taps -> game = LifeEngine.tapMorning(game, key, taps, System.currentTimeMillis()) },
                         onRefresh = { key, now ->
                             if (game.life.pendingMorning?.key == key) game = LifeEngine.refreshMorning(game, now)
@@ -837,6 +846,7 @@ private fun PooangApp(session: GameSession, audio: AndroidGameAudio) {
                     onSave = { session.saveNow() },
                     onAccount = { screen = "account" },
                     onAudioSettings = { showAudioSettings = true },
+                    onGameTips = tutorial::openTips,
                     onTitle = { screen = "title" },
                     onToggleMiniGames = {
                         if (game.pendingMiniGame == null && game.life.pendingMorning == null) {
@@ -857,4 +867,5 @@ private fun PooangApp(session: GameSession, audio: AndroidGameAudio) {
         }
         } // Box (screenEnter)
     }
+    } // TutorialHost
 }

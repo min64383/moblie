@@ -89,6 +89,7 @@ import com.example.mobile_project.ui.components.insetBottomShade
 import com.example.mobile_project.ui.components.pulse
 import com.example.mobile_project.ui.theme.PooangColors
 import com.example.mobile_project.ui.theme.PooangTheme
+import com.example.mobile_project.tutorial.*
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -105,6 +106,7 @@ data class HomeActions(
     val onSave: () -> Unit = {},
     val onAccount: () -> Unit = {},
     val onAudioSettings: () -> Unit = {},
+    val onGameTips: () -> Unit = {},
     val onTitle: () -> Unit = {},
     val onToggleMiniGames: () -> Unit = {}
 )
@@ -247,11 +249,12 @@ fun PooangHud(game: GameState, onMenu: (() -> Unit)?, modifier: Modifier = Modif
                 )
             }
             if (onMenu != null) {
+                TutorialHelpButton(TutorialChapter.HOME)
                 CircleIconButton(onClick = onMenu, contentDescription = "메뉴", icon = R.drawable.pooang_ic_menu)
             }
         }
         Spacer(Modifier.height(9.dp))
-        HudStats(game)
+        Box(Modifier.tutorialTarget(TutorialTarget.HOME_STATS)) { HudStats(game) }
     }
 }
 
@@ -601,6 +604,7 @@ private fun QuickRow(game: GameState) {
 @Composable
 private fun StudyCard(game: GameState, onGrades: () -> Unit) {
     PooangCard(
+        modifier = Modifier.tutorialTarget(TutorialTarget.HOME_STUDY),
         title = "공부 현황",
         titleIcon = R.drawable.pooang_ic_study,
         titleIconTint = Color(0xFF5A9E4B),
@@ -653,6 +657,9 @@ private fun StudyList(game: GameState) {
 
 @Composable
 private fun MenuOptions(game: GameState, saveStatus: String, actions: HomeActions, close: () -> Unit) {
+    SheetOption("게임 팁", onClick = { close(); actions.onGameTips() },
+        description = "게임 설명과 상황별 팁을 다시 봅니다",
+        icon = R.drawable.pooang_ic_study, iconTint = Color(0xFF5A9E4B))
     SheetOption("소리 설정", onClick = { close(); actions.onAudioSettings() },
         description = "배경음악과 효과음의 음량을 조절합니다")
     SheetOption("진행 저장", onClick = { actions.onSave(); close() },
@@ -770,6 +777,7 @@ private fun androidx.compose.foundation.layout.RowScope.BigNavItem(
     Column(
         Modifier
             .weight(1.3f)
+            .tutorialTarget(TutorialTarget.HOME_PLAN)
             .offset(y = (-4).dp)
             .clickable(remember { MutableInteractionSource() }, indication = null, onClick = soundClick(onClick)),
         horizontalAlignment = Alignment.CenterHorizontally,

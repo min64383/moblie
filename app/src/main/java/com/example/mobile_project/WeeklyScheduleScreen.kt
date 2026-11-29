@@ -63,6 +63,7 @@ import com.example.mobile_project.ui.components.hardShadow
 import com.example.mobile_project.ui.components.insetBottomShade
 import com.example.mobile_project.ui.theme.PooangColors
 import com.example.mobile_project.ui.theme.PooangTheme
+import com.example.mobile_project.tutorial.*
 
 private val DayLabels = listOf("월", "화", "수", "목", "금", "토", "일")
 private val BlockLabels = listOf("오전", "오후", "저녁", "밤")
@@ -107,6 +108,7 @@ fun WeeklyScheduleScreen(
         icon = R.drawable.pooang_ic_cal,
         iconTint = Color(0xFF3B82C4),
         caption = if (free > 0) "빈 칸 ${free}개" else "빈 칸 없음",
+        headerAction = { TutorialHelpButton(TutorialChapter.SCHEDULE) },
         footer = {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
@@ -125,7 +127,7 @@ fun WeeklyScheduleScreen(
             PooangButton(
                 text = if (done) "시간 보내기" else "빈칸 ${free}개 남음 · 그래도 시간 보내기",
                 onClick = onStartWeek,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().tutorialTarget(TutorialTarget.SCHEDULE_START),
                 style = if (done) PooangButtonStyle.Go else PooangButtonStyle.Ghost,
                 icon = R.drawable.pooang_ic_play
             )
@@ -139,11 +141,14 @@ fun WeeklyScheduleScreen(
         )
 
         PooangCard(contentPadding = 10.dp) {
-            ScheduleGrid(schedule, subjects, onPaintCell = { index -> onPaint(index, choice) })
+            Box(Modifier.tutorialTarget(TutorialTarget.SCHEDULE_GRID)) {
+                ScheduleGrid(schedule, subjects, onPaintCell = { index -> onPaint(index, choice) })
+            }
             SleepBar(sleep)
         }
 
         PooangCard(
+            modifier = Modifier.tutorialTarget(TutorialTarget.SCHEDULE_PALETTE),
             title = "무엇을 할까요?",
             trailing = { PooangButton("비우기", onClick = onClear, style = PooangButtonStyle.Ghost, small = true) }
         ) {
@@ -244,7 +249,10 @@ private fun ScheduleGrid(schedule: List<TimeSlot>, subjects: List<Subject>, onPa
                 }
             }
             BlockLabels.forEachIndexed { block, label ->
-                Row(horizontalArrangement = Arrangement.spacedBy(CellGap), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    modifier = if (block == 3) Modifier.tutorialTarget(TutorialTarget.SCHEDULE_NIGHT) else Modifier,
+                    horizontalArrangement = Arrangement.spacedBy(CellGap), verticalAlignment = Alignment.CenterVertically
+                ) {
                     Text(
                         label,
                         Modifier.width(LabelWidth),
