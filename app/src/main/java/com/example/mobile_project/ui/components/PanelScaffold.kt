@@ -34,6 +34,7 @@ fun PanelScaffold(
     iconTint: Color = PooangColors.StatIcon,
     caption: String? = null,
     closable: Boolean = true,
+    headerAction: (@Composable () -> Unit)? = null,
     footer: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
@@ -45,7 +46,8 @@ fun PanelScaffold(
             iconTint = iconTint,
             caption = caption,
             insetStatusBar = true,
-            closable = closable
+            closable = closable,
+            action = headerAction
         )
         Column(
             Modifier

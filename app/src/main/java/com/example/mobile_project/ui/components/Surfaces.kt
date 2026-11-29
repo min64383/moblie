@@ -239,7 +239,8 @@ fun PanelHeader(
     iconTint: Color = PooangColors.StatIcon,
     caption: String? = null,
     insetStatusBar: Boolean = false,
-    closable: Boolean = true
+    closable: Boolean = true,
+    action: (@Composable () -> Unit)? = null
 ) {
     Row(
         modifier = modifier
@@ -267,6 +268,7 @@ fun PanelHeader(
         if (caption != null) {
             Text(caption, color = PooangColors.TextSub, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
         }
+        action?.invoke()
         if (closable) CircleIconButton(onClick = onClose, contentDescription = "닫기", label = "×")
     }
 }
