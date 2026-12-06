@@ -7,6 +7,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -23,15 +25,19 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -191,6 +197,10 @@ fun CircleIconButton(
 /**
  * 연타용 큰 버튼 (`.tapbtn`). 늦잠 달리기·미니게임처럼 빠르게 여러 번 누르는 곳에 쓴다.
  * 눌림 효과를 아주 짧게(40ms) 해서 연타를 방해하지 않는다.
+ *
+ * [triggerOnPress]가 true면 손가락을 뗄 때가 아니라 **닿는 순간** [onClick]을 부른다.
+ * 운동 타이밍처럼 누른 순간이 중요한 미니게임에서 쓴다. (일반 버튼은 뗄 때 눌려서
+ * 누르고 떼는 0.1~0.2초 동안 표시가 움직여 판정이 어긋났다.)
  */
 @Composable
 fun BigTapButton(
@@ -199,18 +209,39 @@ fun BigTapButton(
     modifier: Modifier = Modifier,
     color: Color = PooangColors.CauBlue,
     shadow: Color = Color(0xFF073A7C),
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    triggerOnPress: Boolean = false
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
     val shift by animateDpAsState(if (pressed && enabled) 4.dp else 0.dp, tween(40), label = "tap")
+    val tap = soundClick(onClick)
+    val currentTap by rememberUpdatedState(tap)
+    val touch = if (triggerOnPress && enabled) {
+        Modifier
+            .semantics {
+                role = Role.Button
+                onClick { currentTap(); true }
+            }
+            .pointerInput(Unit) {
+                detectTapGestures(onPress = { offset ->
+                    currentTap()
+                    val press = PressInteraction.Press(offset)
+                    interaction.emit(press)
+                    tryAwaitRelease()
+                    interaction.emit(PressInteraction.Release(press))
+                })
+            }
+    } else {
+        Modifier.clickable(interaction, indication = null, enabled = enabled, role = Role.Button, onClick = tap)
+    }
     Box(
         modifier
             .fillMaxWidth()
             .alpha(if (enabled) 1f else 0.38f)
             .padding(bottom = 4.dp)
             .deniedSoundWhenDisabled(enabled)
-            .clickable(interaction, indication = null, enabled = enabled, role = Role.Button, onClick = soundClick(onClick))
+            .then(touch)
     ) {
         Box(
             Modifier
