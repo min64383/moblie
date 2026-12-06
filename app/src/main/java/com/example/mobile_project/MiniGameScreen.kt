@@ -24,6 +24,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -70,9 +71,15 @@ fun MiniGameScreen(
         if (run.phase !in setOf(MiniPhase.MEMORIZE, MiniPhase.PLAY)) return@LaunchedEffect
         if (run.phase == MiniPhase.PLAY && run.durationMs == 0L && run.kind != MiniKind.TIMING) return@LaunchedEffect
         while (true) {
+            if (run.kind == MiniKind.TIMING && run.phase == MiniPhase.PLAY) {
+                // 화면이 새로 그려지는 순간(프레임)에 맞춰 표시 위치를 갱신한다.
+                // 정해진 시간마다 갱신하면 보이는 위치가 실제 판정 위치보다 조금씩 뒤처진다.
+                withFrameMillis { }
+            } else {
+                delay(80L)
+            }
             now = System.currentTimeMillis()
             refresh(run.key, now)
-            delay(if (run.kind == MiniKind.TIMING) 16L else 80L)
         }
     }
 
@@ -235,7 +242,8 @@ private fun PlayArea(run: MiniGameRun, now: Long, input: (Int) -> Unit, onSubmit
         MiniKind.TIMING -> {
             Text("${run.progress + 1}/3번째 · 성공 ${run.correct}회", color = PooangColors.TextMid, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
             TimingBar(MiniGameEngine.marker(run, now) / 100f)
-            BigTapButton("멈추기", onClick = { input(0) })
+            // 손가락이 닿는 순간 판정한다 (뗄 때 판정하면 표시가 이미 지나가 있다).
+            BigTapButton("멈추기", onClick = { input(0) }, triggerOnPress = true)
         }
 
         MiniKind.HOLD -> {

@@ -201,7 +201,8 @@ private fun OptionCard(option: EventOption, affordable: Boolean, onClick: () -> 
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Text(option.label, color = Color(0xFF4A2E14), fontSize = 14.5.sp, fontWeight = FontWeight.ExtraBold)
-        Chips(EventEngine.effectDescriptions(option))
+        // 선택지에는 효과(돈, 이번 주 공부 능률 등)를 보여 주지 않는다.
+        // 무엇이 바뀌었는지는 고른 뒤 결과 화면의 "실제 변화"에서만 보여 준다.
         if (!affordable) {
             Text("잔액 부족 · 빚 한도 -50,000원을 넘을 수 없어요.", color = PooangColors.Warn, fontSize = 11.sp, fontWeight = FontWeight.Bold)
         }
